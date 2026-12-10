@@ -162,8 +162,10 @@ diagnostic, never a partly simplified one.
 Each plan reseeds OMPL's process-wide seed generator from the request's `seed` before it
 builds the state space, the planner and the simplifier, so every OMPL RNG a plan uses is
 seeded from it. A request therefore gets the same plan whatever was planned before it in
-the process, and in another process on the same platform. A plan depends on time only
-when the budget runs out.
+the process, and in another process. A plan depends on time only when the budget runs
+out. Because the seed generator is process-wide, ssompl plans take turns with OMPL,
+under one process lock, from reseeding until the path is simplified: planners on
+ssrobot's worker threads stay repeatable, and a plan's budget runs while it waits.
 
 ## Conformance
 

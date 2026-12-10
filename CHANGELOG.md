@@ -37,8 +37,9 @@ as its own distribution (personalrobotics/ssrobot#261).
   version 0.1.1. Development and CI take ssrobot from that commit. The floor rises to
   the first ssrobot release that has both.
 - **Python 3.11 to 3.13 only**: `ompl==2.0.1` has no wheels for 3.14.
-- **One plan at a time per process.** OMPL's seed generator is process-wide: plans run
-  concurrently in threads of one process are valid but do not repeat.
+- **One plan at a time per process.** OMPL's seed generator is process-wide, so ssompl
+  plans hold a process lock from reseeding until the path is simplified. Planners on
+  ssrobot's worker threads take turns, and a plan's budget runs while it waits.
 - **Validity is the scene's, one state at a time.** ssompl does not use a scene's
   native checker; in the reference world a plan checks a few thousand states, each
   about 0.5 ms.

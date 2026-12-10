@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import itertools
 import math
+import threading
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -57,6 +58,10 @@ from ssrobot.planning_contracts import (
 )
 
 TURN = 2 * math.pi
+
+_OMPL = threading.Lock()
+"""Held while a plan uses OMPL: from reseeding its process-wide seed generator until the
+path is simplified."""
 
 PLANNERS: dict[str, Callable[[ob.SpaceInformation], ob.Planner]] = {
     "RRTConnect": og.RRTConnect,
@@ -493,6 +498,51 @@ class OmplPlanner:
         if stop():
             return self._stopped(request, stop)
 
+        # OMPL's seed generator is process-wide, so one plan at a time has OMPL; a plan
+        # waiting for another polls abort, and its budget runs while it waits.
+        while not _OMPL.acquire(timeout=0.01):
+            if stop():
+                return self._stopped(request, stop)
+        try:
+            searched = self._search(request, validator, bounds, goals, stop)
+        finally:
+            _OMPL.release()
+        if isinstance(searched, PlanResult):
+            return searched
+        waypoints, diagnostics = searched
+        path = GeometricPath(
+            group=request.group,
+            joints=request.joints,
+            waypoints=waypoints,
+        )
+        report = validator.validate_path(path)
+        if not report.valid:
+            return self._ended(
+                request,
+                PlanStatus.BACKEND_FAILURE,
+                "invalid_result",
+                "the path OMPL found failed the validator",
+            )
+        return PlanResult(
+            request=request,
+            planner=self.name,
+            backend=self.backend,
+            status=PlanStatus.SUCCEEDED,
+            diagnostics=tuple(diagnostics),
+            path=path,
+            validation=(report,),
+        )
+
+    def _search(
+        self,
+        request: PlanningRequest,
+        validator: OmplValidator,
+        bounds: Sequence[tuple[float, float] | None],
+        goals: Sequence[tuple[float, ...]],
+        stop: _Stop,
+    ) -> PlanResult | tuple[tuple[tuple[float, ...], ...], list[Diagnostic]]:
+        """OMPL's search and simplification: the path's waypoints and diagnostics, or
+        the result that ends planning without one."""
         _seed(request.seed)
         problem = _Problem(validator, bounds)
         setup = og.SimpleSetup(problem.space)
@@ -538,28 +588,7 @@ class OmplPlanner:
                 )
             else:
                 found = simplified
-        path = GeometricPath(
-            group=request.group,
-            joints=request.joints,
-            waypoints=self._waypoints(request, problem, found),
-        )
-        report = validator.validate_path(path)
-        if not report.valid:
-            return self._ended(
-                request,
-                PlanStatus.BACKEND_FAILURE,
-                "invalid_result",
-                "the path OMPL found failed the validator",
-            )
-        return PlanResult(
-            request=request,
-            planner=self.name,
-            backend=self.backend,
-            status=PlanStatus.SUCCEEDED,
-            diagnostics=tuple(diagnostics),
-            path=path,
-            validation=(report,),
-        )
+        return self._waypoints(request, problem, found), diagnostics
 
     def _waypoints(
         self,
