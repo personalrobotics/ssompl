@@ -186,7 +186,9 @@ clean/bin/python -m ssrobot.planner_conformance --adapter ssompl:make --processo
 
 `--check` regenerates the report twice and requires the same outcomes as the committed
 one, none failed, and the two regenerations byte-identical. CI runs it on Linux and
-macOS, from the checkout and from the built wheel.
+macOS, from the checkout and from the built wheel. The committed report was generated
+from the built wheel on Linux x86_64 with Python 3.13; Python 3.11 there, and Python
+3.11 and 3.13 on macOS arm64, gave the same bytes.
 
 `scripts/check_boundary.py` checks that importing ssompl and planning with it load no
 MuJoCo, that no ssompl module imports it, and that the distribution requires only
