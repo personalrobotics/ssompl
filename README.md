@@ -146,7 +146,7 @@ lists them all.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `planner` | `"RRTConnect"` | The OMPL geometric planner: `RRTConnect` or `RRT` |
+| `planner` | `"RRTConnect"` | The OMPL geometric planner: only `RRTConnect`, the one the committed conformance report covers |
 | `simplify` | `"reduce"` | `"off"`; `"reduce"`, OMPL's `reduceVertices` then `collapseCloseVertices`; or `"full"`, OMPL's `PathSimplifier.simplify` |
 | `resolution` | `0.01` | The largest change of any joint between checked states, in joint units; recorded in the validator's policy |
 

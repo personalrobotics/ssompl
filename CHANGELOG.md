@@ -18,7 +18,7 @@ as its own distribution (personalrobotics/ssrobot#261).
 - `OmplValidator`, the bound validator, checks states at most `resolution` apart in
   every joint with the planning scene, and OMPL's own state and motion checks apply
   the same rule.
-- `OmplOptions`: `planner` (`RRTConnect`, the default, or `RRT`), `simplify` (`off`,
+- `OmplOptions`: `planner` (`RRTConnect`, the only one, which the committed conformance report covers), `simplify` (`off`,
   `reduce`, the default, or `full`) and `resolution` (0.01). Every result records them
   in its `backend` and an `ompl.options` diagnostic.
 - Each plan reseeds OMPL's seed generator from the request's seed, so plans repeat.

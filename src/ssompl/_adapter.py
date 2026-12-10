@@ -65,9 +65,9 @@ path is simplified."""
 
 PLANNERS: dict[str, Callable[[ob.SpaceInformation], ob.Planner]] = {
     "RRTConnect": og.RRTConnect,
-    "RRT": og.RRT,
 }
-"""The OMPL geometric planners ``OmplOptions.planner`` may name."""
+"""The OMPL geometric planners ``OmplOptions.planner`` may name: only the one the committed
+conformance report covers."""
 
 SIMPLIFIERS = ("off", "reduce", "full")
 """The values ``OmplOptions.simplify`` may take."""
