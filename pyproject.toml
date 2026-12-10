@@ -1,0 +1,65 @@
+[build-system]
+requires = ["hatchling==1.29.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ssompl"
+version = "0.1.0"
+description = "OMPL behind ssrobot's planner contract: configuration goals, geometric paths, and the evidence a runtime checks again"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"  # ompl 2.0.1 has wheels for cp311 to cp313
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Personal Robotics Laboratory" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# ssrobot's planning extra provides the rest-to-rest processor that times ssompl's paths.
+# A 0.x minor release of ssrobot may change its provisional names, so the range stops
+# before 0.2. OMPL is exact: its Python API is new in 2.0, and ssompl relies on how its
+# seed generator, SO(2) interpolation and Python motion validators behave.
+dependencies = [
+    "ssrobot[planning]>=0.1.1,<0.2",
+    "ompl==2.0.1",
+]
+
+[project.urls]
+Homepage = "https://github.com/personalrobotics/ssompl"
+Issues = "https://github.com/personalrobotics/ssompl/issues"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+# Development and CI take ssrobot from the commit that has the planner conformance kit
+# and PlannerCapabilities.cancellation, which no PyPI release has yet. This source is
+# not part of the wheel's metadata.
+[tool.uv.sources]
+ssrobot = { git = "https://github.com/personalrobotics/ssrobot", rev = "31eb22c1fafe1315b5c5a81971eae33ab22c08d8" }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ssompl"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "scripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# ompl ships stubs but no py.typed marker, so its names are Any here.
+[[tool.mypy.overrides]]
+module = ["ompl", "ompl.*"]
+ignore_missing_imports = true
