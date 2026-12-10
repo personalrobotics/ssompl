@@ -277,8 +277,8 @@ class OmplValidator:
 
     def goal_distance(self, q: Sequence[float]) -> float:
         """The largest joint gap to the nearest goal configuration, continuous joints
-        modulo a turn; 0 for a request without a configuration goal, which ``plan``
-        refuses."""
+        modulo a turn. For a request without a configuration goal, which ``plan``
+        refuses, it measures nothing and answers infinity: no state is in that goal."""
         goal = self._request.goal
         if not isinstance(goal, ConfigurationGoal):
             return math.inf
