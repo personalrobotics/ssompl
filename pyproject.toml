@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ssompl"
-version = "0.1.0"
+version = "0.1.0rc1"
 description = "OMPL behind ssrobot's planner contract: configuration goals, geometric paths, and the evidence a runtime checks again"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"  # ompl 2.0.1 has wheels for cp311 to cp313
