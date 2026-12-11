@@ -4,13 +4,17 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The release workflow runs these same jobs on the commit it releases, then publishes
+  # the dist artifact they verified.
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
   build:
-    # The sdist, and the wheel built from it, exactly once. The wheel job installs these.
+    # The sdist, and the wheel built from it, exactly once. The wheel job installs these,
+    # and a release publishes them.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -22,10 +26,18 @@ jobs:
         run: |
           uv build --out-dir dist
           (cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+      - name: The README as PyPI shows it
+        run: uv run --no-project --with "readme-renderer[md]==44.0" python scripts/release/check_readme.py dist . artifacts/readme/readme.json
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: dist
           path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: readme
+          path: artifacts/readme/
           if-no-files-found: error
 
   check:
@@ -90,18 +102,15 @@ jobs:
           uv pip install --python clean "dist/$w"
           uv pip list --python clean | tee artifacts/installed-wheel/pip-list.txt
       - run: clean/bin/python scripts/check_boundary.py --installed --report artifacts/installed-wheel/boundary.json
+      # Both run outside the checkout, and write the reports a release collects.
       - name: The committed conformance report verifies from the installed wheel
-        working-directory: ${{ runner.temp }}
-        run: |
-          "$GITHUB_WORKSPACE/clean/bin/python" -P -m ssrobot.planner_conformance --adapter ssompl:make --processor rest_to_rest --check "$GITHUB_WORKSPACE/conformance"
+        run: python3 scripts/release/conformance.py clean/bin/python conformance artifacts/installed-wheel/conformance.json
       - name: The README's example runs from the installed wheel and prints what it states
-        working-directory: ${{ runner.temp }}
         run: |
-          section() { sed -n '/^## Use/,/^## /p' "$GITHUB_WORKSPACE/README.md"; }
-          section | sed -n '/^```python$/,/^```$/{p;/^```$/q;}' | sed '1d;$d' > readme_example.py
-          section | sed -n '/^```text$/,/^```$/{p;/^```$/q;}' | sed '1d;$d' > expected.txt
-          "$GITHUB_WORKSPACE/clean/bin/python" -P readme_example.py | tee "$GITHUB_WORKSPACE/artifacts/installed-wheel/readme-example.txt"
-          diff expected.txt "$GITHUB_WORKSPACE/artifacts/installed-wheel/readme-example.txt"
+          status=0
+          python3 scripts/release/readme_example.py clean/bin/python "$RUNNER_TEMP/readme-example" || status=$?
+          cp -R "$RUNNER_TEMP/readme-example" artifacts/installed-wheel/readme-example
+          exit "$status"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
