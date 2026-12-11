@@ -3,7 +3,7 @@
 Each release's changes to the public surface. A release's section names its known
 limitations; the release report repeats them with the exact artifacts they apply to.
 
-## 0.1.0 — Unreleased
+## 0.1.0 — 2026-12-10
 
 The first adapter: OMPL 2.0.1's geometric planners behind ssrobot's planner contract,
 as its own distribution (personalrobotics/ssrobot#261).
