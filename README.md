@@ -12,14 +12,14 @@ asks again when it prepares the motion.
 
 ## Stability
 
-ssompl is 0.x and unreleased. Its options and names may change in any 0.x minor
+ssompl is 0.x. Its options and names may change in any 0.x minor
 release. What ssompl declares to ssrobot, and what the conformance kit checks, is the
 contract; the paths OMPL finds are not.
 
 ## Install
 
 ```sh
-pip install "ssompl @ git+https://github.com/personalrobotics/ssompl"
+pip install ssompl
 ```
 
 ssompl requires Python 3.11 to 3.13, `ompl==2.0.1` from PyPI (BSD, with wheels for
