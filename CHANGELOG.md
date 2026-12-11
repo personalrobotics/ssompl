@@ -1,7 +1,7 @@
 # Changelog
 
 Each release's changes to the public surface. A release's section names its known
-limitations.
+limitations; the release report repeats them with the exact artifacts they apply to.
 
 ## Unreleased
 
@@ -32,6 +32,11 @@ as its own distribution (personalrobotics/ssrobot#261).
   Every applicable check passes.
 - `scripts/check_boundary.py`: importing and planning load no MuJoCo, and the
   distribution requires only `ssrobot[planning]` and `ompl`.
+- Releases are tag-driven (`.github/workflows/release.yml`; see CONTRIBUTING.md): a
+  `vX.Y.ZrcN` tag publishes to TestPyPI, a `vX.Y.Z` tag to PyPI and a GitHub Release,
+  each the files CI verified, with a `release-report.json` that records the checks,
+  including the committed conformance report verified from the installed wheel, the
+  sdist, and the install back from the index.
 
 ### Known limitations
 
