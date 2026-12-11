@@ -23,16 +23,8 @@ pip install "ssompl @ git+https://github.com/personalrobotics/ssompl"
 ```
 
 ssompl requires Python 3.11 to 3.13, `ompl==2.0.1` from PyPI (BSD, with wheels for
-macOS 15 and later and manylinux), and `ssrobot[planning]`. It does not install or
-import MuJoCo.
-
-Until ssrobot publishes a release with the planner conformance kit and
-`PlannerCapabilities.cancellation`, install ssrobot from the commit ssompl is developed
-against (see the CHANGELOG's known limitations):
-
-```sh
-pip install "ssrobot[planning] @ git+https://github.com/personalrobotics/ssrobot@31eb22c1fafe1315b5c5a81971eae33ab22c08d8"
-```
+macOS 15 and later and manylinux), and `ssrobot[planning]` 0.1.2 or later. It does not
+install or import MuJoCo.
 
 ## Use
 
