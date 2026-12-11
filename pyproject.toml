@@ -21,7 +21,7 @@ classifiers = [
 # before 0.2. OMPL is exact: its Python API is new in 2.0, and ssompl relies on how its
 # seed generator, SO(2) interpolation and Python motion validators behave.
 dependencies = [
-    "ssrobot[planning]>=0.1.1,<0.2",
+    "ssrobot[planning]>=0.1.2,<0.2",
     "ompl==2.0.1",
 ]
 
@@ -35,12 +35,6 @@ dev = [
     "pytest>=8.3",
     "ruff>=0.8",
 ]
-
-# Development and CI take ssrobot from the commit that has the planner conformance kit
-# and PlannerCapabilities.cancellation, which no PyPI release has yet. This source is
-# not part of the wheel's metadata.
-[tool.uv.sources]
-ssrobot = { git = "https://github.com/personalrobotics/ssrobot", rev = "31eb22c1fafe1315b5c5a81971eae33ab22c08d8" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ssompl"]

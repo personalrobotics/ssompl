@@ -593,7 +593,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "ompl", specifier = "==2.0.1" },
-    { name = "ssrobot", extras = ["planning"], git = "https://github.com/personalrobotics/ssrobot?rev=31eb22c1fafe1315b5c5a81971eae33ab22c08d8" },
+    { name = "ssrobot", extras = ["planning"], specifier = ">=0.1.2,<0.2" },
 ]
 
 [package.metadata.requires-dev]
@@ -605,8 +605,12 @@ dev = [
 
 [[package]]
 name = "ssrobot"
-version = "0.1.1"
-source = { git = "https://github.com/personalrobotics/ssrobot?rev=31eb22c1fafe1315b5c5a81971eae33ab22c08d8#31eb22c1fafe1315b5c5a81971eae33ab22c08d8" }
+version = "0.1.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/de/18/c80b9edd2571c6a0ee5ff3f4226ac949a01dc67dfb67910d473caf11e247/ssrobot-0.1.2.tar.gz", hash = "sha256:8faf1b63322dd12567986d2dbdd78500e2ea3f27908b02d098a11d1cc237003f", size = 1252609, upload-time = "2026-12-11T01:40:21.228Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/88/11/bf84caee435e9defe0e13d6d061df9408bdac9d20311569c4608983dce35/ssrobot-0.1.2-py3-none-any.whl", hash = "sha256:ed565bd9515a8c384890d33a4cacaa21fa0fde0c0cae50d70fdde4ab6df3937a", size = 317394, upload-time = "2026-12-11T01:40:19.41Z" },
+]
 
 [package.optional-dependencies]
 planning = [

@@ -22,6 +22,7 @@ from ompl import base as ob
 from ompl import geometric as og
 from ompl import util as ou
 from ssrobot import (
+    CapabilityError,
     ConfigurationGoal,
     ConstraintClass,
     Diagnostic,
@@ -130,8 +131,12 @@ class OmplValidator:
         scene: PlanningScene,
         resolution: float,
     ) -> None:
+        if not isinstance(request.goal, ConfigurationGoal):
+            # It cannot measure the distance to a goal kind the planner does not declare.
+            raise CapabilityError("unsupported_goal", "ssompl validates configuration goals only")
         self._scene = scene
         self._request = request
+        self._goal = request.goal
         self._resolution = float(resolution)
         self.continuous = tuple(
             description.joint(j).kind is JointKind.CONTINUOUS for j in request.joints
@@ -277,13 +282,9 @@ class OmplValidator:
 
     def goal_distance(self, q: Sequence[float]) -> float:
         """The largest joint gap to the nearest goal configuration, continuous joints
-        modulo a turn. For a request without a configuration goal, which ``plan``
-        refuses, it measures nothing and answers infinity: no state is in that goal."""
-        goal = self._request.goal
-        if not isinstance(goal, ConfigurationGoal):
-            return math.inf
+        modulo a turn."""
         gaps = []
-        for target in goal.configurations:
+        for target in self._goal.configurations:
             gap = 0.0
             for value, aim, continuous in zip(q, target, self.continuous, strict=True):
                 d = value - aim

@@ -8,12 +8,6 @@ on:
 permissions:
   contents: read
 
-env:
-  # The ssrobot commit with the planner conformance kit and
-  # PlannerCapabilities.cancellation, which no PyPI release has yet; pyproject.toml's
-  # [tool.uv.sources] pins the same commit for development.
-  SSROBOT: "ssrobot[planning] @ git+https://github.com/personalrobotics/ssrobot@31eb22c1fafe1315b5c5a81971eae33ab22c08d8"
-
 jobs:
   build:
     # The sdist, and the wheel built from it, exactly once. The wheel job installs these.
@@ -93,7 +87,7 @@ jobs:
           w=$(cd dist && ls *.whl)
           printf '{"wheel": "%s", "sha256": "%s"}\n' "$w" "$(sha256sum "dist/$w" | cut -d' ' -f1)" > artifacts/installed-wheel/installed-wheel.json
           uv venv --no-project --python ${{ matrix.python }} clean
-          uv pip install --python clean "dist/$w" "$SSROBOT"
+          uv pip install --python clean "dist/$w"
           uv pip list --python clean | tee artifacts/installed-wheel/pip-list.txt
       - run: clean/bin/python scripts/check_boundary.py --installed --report artifacts/installed-wheel/boundary.json
       - name: The committed conformance report verifies from the installed wheel

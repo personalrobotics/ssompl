@@ -23,6 +23,11 @@ as its own distribution (personalrobotics/ssrobot#261).
   in its `backend` and an `ompl.options` diagnostic.
 - Each plan reseeds OMPL's seed generator from the request's seed, so plans repeat.
 - `make(package, manipulator)`, the conformance kit's factory.
+- `OmplValidator` refuses a request without a configuration goal with a
+  `CapabilityError` (`unsupported_goal`), rather than measuring every state as
+  infinitely far from it.
+- Requires `ssrobot[planning]>=0.1.2,<0.2`, the first ssrobot release with the planner
+  conformance kit and `PlannerCapabilities.cancellation`.
 - `conformance/planner-conformance-report.json`: the kit's report, generated on Linux.
   Every applicable check passes.
 - `scripts/check_boundary.py`: importing and planning load no MuJoCo, and the
@@ -30,12 +35,6 @@ as its own distribution (personalrobotics/ssrobot#261).
 
 ### Known limitations
 
-- **No ssrobot release has what ssompl needs.** The planner conformance kit and
-  `PlannerCapabilities.cancellation` are on ssrobot's main branch (31eb22c) but in no
-  PyPI release; ssrobot 0.1.1 has neither, and `capabilities` fails on it. The declared
-  range `ssrobot[planning]>=0.1.1,<0.2` admits 0.1.1 because that commit still reports
-  version 0.1.1. Development and CI take ssrobot from that commit. The floor rises to
-  the first ssrobot release that has both.
 - **Python 3.11 to 3.13 only**: `ompl==2.0.1` has no wheels for 3.14.
 - **One plan at a time per process.** OMPL's seed generator is process-wide, so ssompl
   plans hold a process lock from reseeding until the path is simplified. Planners on
