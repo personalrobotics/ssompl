@@ -170,8 +170,7 @@ root:
 ```sh
 uv build --wheel --out-dir dist
 uv venv --no-project --python 3.13 clean
-uv pip install --python clean dist/ssompl-*.whl \
-  "ssrobot[planning] @ git+https://github.com/personalrobotics/ssrobot@31eb22c1fafe1315b5c5a81971eae33ab22c08d8"
+uv pip install --python clean dist/ssompl-*.whl
 clean/bin/python -m ssrobot.planner_conformance --adapter ssompl:make --processor rest_to_rest --out conformance
 clean/bin/python -m ssrobot.planner_conformance --adapter ssompl:make --processor rest_to_rest --check conformance
 ```
